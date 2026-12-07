@@ -1,0 +1,15 @@
+[opt grid n=500, L=5.0] best Gaussian pump: purity 0.81009819  a=1.021702 chirp b=-3.05e-08
+  Kb=20 w=0.6996 start 0: smooth pump purity 0.81109039  gain +9.9220e-04
+  Kb=20 w=0.6996 start 1: smooth pump purity 0.81109039  gain +9.9220e-04
+  Kb=20 w=0.6996 start 2: smooth pump purity 0.81109039  gain +9.9220e-04
+  Kb=20 w=0.9794 start 0: smooth pump purity 0.81109004  gain +9.9184e-04
+  Kb=20 w=0.9794 start 1: smooth pump purity 0.81109012  gain +9.9193e-04
+  Kb=20 w=0.9794 start 2: smooth pump purity 0.81109015  gain +9.9196e-04
+  Kb=20 w=1.3991 start 0: smooth pump purity 0.81103713  gain +9.3894e-04
+  Kb=20 w=1.3991 start 1: smooth pump purity 0.81104717  gain +9.4898e-04
+  Kb=20 w=1.3991 start 2: smooth pump purity 0.81105022  gain +9.5203e-04
+check n=500 L=5.0: best Gaussian 0.81009819  smooth optimum 0.81109039  gain +9.9220e-04
+check n=800 L=5.0: best Gaussian 0.80716768  smooth optimum 0.80815671  gain +9.8903e-04
+check n=800 L=7.0: best Gaussian 0.80912495  smooth optimum 0.81011574  gain +9.9079e-04
+check n=1200 L=7.0: best Gaussian 0.80642447  smooth optimum 0.80741264  gain +9.8817e-04
+pump |g(u)| samples (u, |g|, arg g): [(-10.0, 0.0, 3.044), (-9.18, 0.0, 3.032), (-8.36, 0.0, 3.017), (-7.54, 0.0, 2.996), (-6.71, 0.0, 2.965), (-5.89, 0.0, 2.915), (-5.07, 0.0, 2.819), (-4.25, 0.0, 2.545), (-3.43, 0.0, -1.043), (-2.61, 0.0, -0.395), (-1.78, 0.0075, 0.262), (-0.96, 0.281, 0.18), (-0.14, 0.9237, 0.098), (0.68, 0.784, 0.015), (1.5, 0.1456, -0.067), (2.32, 0.0014, -0.149), (3.15, 0.0, 0.251), (3.97, 0.0, 2.031), (4.79, 0.0, 0.433), (5.61, 0.0, 0.244), (6.43, 0.0, 0.174), (7.25, 0.0, 0.136), (8.08, 0.0, 0.112), (8.9, 0.0, 0.096), (9.72, 0.0, 0.084)]

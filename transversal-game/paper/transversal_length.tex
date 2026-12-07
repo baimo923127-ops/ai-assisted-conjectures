@@ -1,0 +1,182 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{The transversal achievement game lasts exactly $2n+3$ plies}
+\author{Zihong Wei}
+\thanks{ORCID: 0009-0004-4624-7065}
+\date{Preprint, December 7, 2026}
+
+\begin{document}
+
+\begin{abstract}
+In the transversal achievement game on an $n\times n$ board, two players alternately claim cells, and the first to own a transversal---$n$ cells no two of which share a row or a column---wins. Ran\dj elovi\'c showed that the first player wins for every $n\ge 4$, and Guan gave a strategy forcing a win by ply $2n+3$ and conjectured that this is optimal. We prove the conjecture: for every $n\ge4$ the second player has an explicit defence that prevents the first player from owning a transversal at or before ply $2n+1$. Hence the length of the game under optimal play is exactly $2n+3$. The defence is short to state and is checked exhaustively by computer for $n=4,5$; the lower bound, and with it the exact game length, is formally verified in Lean~4 for every $n\ge4$. We also show that the second player's own winning threat is essential: for $n\ge5$, in the variant where the second player's transversals do not end the game, the first player can always complete a transversal by ply $2n+1$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Positional games in which both players race to occupy a winning set (``Maker--Maker'' or achievement games) are notoriously harder to analyse than their Maker--Breaker counterparts; see \cite{Beck,HKSS}. The \emph{transversal achievement game} is played on an $n\times n$ grid: players X (first) and O (second) alternately claim unclaimed cells, and a player wins as soon as they own a \emph{transversal}, that is, $n$ cells in pairwise distinct rows and columns. If the board fills up without a winner, the game is a draw.
+
+Ran\dj elovi\'c~\cite{Ran} proved that X wins for every $n\ge4$ and that the game is a draw for $n=2,3$. Guan~\cite{Guan} independently proved that X wins for $n\ge4$ with a strategy that forces a win by ply $2n+3$ (X's $(n+2)$-nd stone), formalised this upper bound in Lean~4, and verified computationally, against every defence for $n=4,5,6$, that his particular strategy cannot do better. He conjectured that no strategy can:
+
+\begin{quote}
+\emph{Conjecture} \cite[Conjecture~14]{Guan}. For every $n\ge4$ and every strategy of X, O has a defense surviving to ply $2n+3$; that is, $2n+3$ is the exact length of the game under optimal play.
+\end{quote}
+
+Here a ply is a single move, so X's $k$-th stone is ply $2k-1$ and O's $k$-th stone is ply $2k$. Our main result settles the conjecture.
+
+\begin{theorem}\label{thm:main}
+For every $n\ge4$, O has a strategy such that X does not own a transversal at any ply $\le 2n+1$. Along this strategy, every play either ends with O completing a transversal at ply $2n$, or reaches ply $2n+1$ with X still owning no transversal. Consequently, the transversal achievement game on the $n\times n$ board lasts exactly $2n+3$ plies under optimal play.
+\end{theorem}
+
+The lower bound in Theorem~\ref{thm:main} has also been machine-checked for all $n\ge4$ in Lean~4, on top of Guan's formalisation of the upper bound (Section~\ref{sec:lean}).
+
+The second sentence of Theorem~\ref{thm:main} is not an artefact of the proof. Proposition~\ref{prop:needO} shows that for $n\ge5$ no defence can avoid relying on O's own winning threat.
+
+\section{Notation}
+
+For a set $S$ of cells, a \emph{partial transversal} is a subset with pairwise distinct rows and columns. A \emph{conflict pair} of $S$ is an unordered pair of cells of $S$ that share a row or a column (two distinct cells cannot share both). The \emph{empty block} $H(S)$ is the set of cells whose row contains no cell of $S$ and whose column contains no cell of $S$; it is a combinatorial rectangle. If $S$ contains no transversal but $S\cup\{f\}$ does, $f$ is a \emph{completion cell} of $S$. A completion cell of the current player's stones that is not yet claimed by anyone is a \emph{threat}. We write $X_k$, $O_k$ for the sets of stones of X and O after each has placed $k$ stones. Ties are broken by the lexicographic order of (row, column).
+
+\section{The defence}
+
+\noindent\textbf{Strategy for O.}
+\begin{enumerate}
+\item[(S1)] For $k=1,\dots,n-2$: O plays in $H(O_{k-1})$. If X's last stone lies in $H(O_{k-1})$, O plays the first empty cell of $H(O_{k-1})$ in the same row as that stone; otherwise O plays the first empty cell of $H(O_{k-1})$.
+\item[(S2)] For $k=n-1$: if $X_{n-1}$ is a partial transversal, O claims its unique completion cell (if that cell already belongs to O, O plays the first empty cell). Otherwise $H(O_{n-2})$ is a $2\times2$ block; O chooses a diagonal pair $\{f,g\}$ of empty cells of this block, preferring $f\notin H(X_{n-1})$, claims $g$, and keeps $f$ as its own completion cell.
+\item[(S3)] For $k=n$: if X has no threat, O plays the first empty cell; if X has one threat, O claims it; if X has two threats, O claims its own empty completion cell and wins.
+\end{enumerate}
+
+\begin{lemma}\label{lem:open}
+For $0\le k\le n-2$, after (S1) $O_k$ is a partial transversal and $H(O_k)$ contains no stone.
+\end{lemma}
+
+\begin{proof}
+Induction on $k$; the case $k=0$ is the empty board. The block $H(O_{k-1})$ has side $n-k+1\ge3$ and, by induction, contained no stone before X's $k$-th move, so after that move it contains at most X's last stone. If that stone is in the block, its row has another empty cell in the block; O plays there, and the new block omits this row, so it contains no X stone. Otherwise any cell of the block works. In both cases O's new stone uses a row and a column free of O, so $O_k$ is a partial transversal, and $H(O_k)\subset H(O_{k-1})$ contains no stone.
+\end{proof}
+
+\begin{lemma}\label{lem:reserve}
+If $X_{n-1}$ is not a partial transversal, (S2) is well defined and leaves O with an empty completion cell $f$. If moreover $X_{n-1}$ has exactly one conflict pair, then $f\notin H(X_{n-1})$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:open} the $2\times2$ block $B=H(O_{n-2})$ contained no stone before X's $(n-1)$-st move, so at most one cell of $B$ is occupied. If none is, any diagonal pair works; if one is, the two cells of $B$ adjacent to it are empty and diagonal to each other. After O claims $g$, the set $O_{n-2}\cup\{g\}$ is a partial transversal of size $n-1$ whose missing row and column meet at $f$, which is empty.
+
+If $X_{n-1}$ has exactly one conflict pair and it lies in a row, then the $n-1$ stones of X occupy $n-1$ distinct columns, so $H(X_{n-1})$ lies in a single column; the two candidates for $f$ lie in different columns, so at least one is outside $H(X_{n-1})$. The column case is symmetric.
+\end{proof}
+
+\begin{lemma}\label{lem:threats}
+Let $S$ be a set of $n$ cells containing no transversal. If $S$ has at least two conflict pairs, then $S$ has at most one completion cell. If $S$ has exactly one conflict pair, then $S$ has exactly two completion cells; if the pair lies in a row, both lie in the unique row missed by $S$, in the columns of the two stones of the pair (symmetrically for a column).
+\end{lemma}
+
+\begin{proof}
+If $f$ is a completion cell, the transversal in $S\cup\{f\}$ contains $f$, so $S$ minus one cell $x$ is a partial transversal of size $n-1$, and $f$ is the intersection of its missing row and column. The deleted cell $x$ must lie in every conflict pair. Two distinct conflict pairs share at most one cell, so in that case at most one deletion is possible. With exactly one conflict pair $\{x,y\}$ in a row, $S$ uses all $n$ columns and misses exactly one row $r_0$; deleting $x$ or $y$ yields the completion cells $(r_0,\mathrm{col}(x))$ and $(r_0,\mathrm{col}(y))$, which are distinct.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+X cannot own a transversal with fewer than $n$ stones, and O cannot win before ply $2n$. Moreover, X wins with its $(n+1)$-st stone only if $X_n$ has a threat after O's $n$-th move. We distinguish two cases.
+
+\emph{Case 1: $X_{n-1}$ is a partial transversal.} Its unique completion cell $d$ belongs to O after (S2), so X does not win at ply $2n-1$. If $X_n$ has exactly one conflict pair, $X_{n-1}\subset X_n$ is one of the two partial transversals in Lemma~\ref{lem:threats}, so $d$ is one of the two completion cells and X has at most one threat. If $X_n$ has at least two conflict pairs, X has at most one threat by Lemma~\ref{lem:threats}. In either case (S3) leaves X without threats.
+
+\emph{Case 2: $X_{n-1}$ has a conflict pair.} Then $X_n$ has a conflict pair and is not a transversal. If X has at most one threat, (S3) removes it. If X has two threats, Lemma~\ref{lem:threats} shows that $X_n$ has exactly one conflict pair; as $X_{n-1}$ already had one, it is the same pair, $X_{n-1}$ has exactly one conflict pair, and X's $n$-th stone shares no row or column with earlier X stones, i.e.\ it lies in $H(X_{n-1})$. By Lemma~\ref{lem:reserve}, O's reserved cell $f$ lies outside $H(X_{n-1})$ and is still empty, so O claims it at ply $2n$ and wins.
+
+Hence X does not own a transversal at any ply $\le 2n+1$. Together with Guan's strategy~\cite[Theorem~A]{Guan}, which forces a win by ply $2n+3$, the optimal game length is exactly $2n+3$.
+\end{proof}
+
+\section{O's winning threat is necessary}
+
+\begin{proposition}\label{prop:needO}
+Let $n\ge5$, and consider the variant in which a transversal of O does not end the game. Then X can own a transversal after its $(n+1)$-st stone, whatever O does. Consequently every O strategy satisfying Theorem~\ref{thm:main} has a line in which O wins at ply $2n$.
+\end{proposition}
+
+\begin{proof}
+\emph{Opening.} Let X's first stone be $x_1$ and O's first stone be $o_1$. If $o_1$ shares a row with $x_1$, X plays its second stone in that row; if $o_1$ shares a column with $x_1$, X plays in that column and we transpose everything below. Otherwise X plays its second stone in the row of $x_1$, in a column different from those of $x_1$ and $o_1$. In all cases X's first two stones form a single conflict pair lying in one row; let $B$ ($|B|=2$) be their columns. From now on every X stone is placed in X's current empty block, so X keeps exactly one conflict pair.
+
+\emph{Invariant.} Let $R$ and $C$ be the sets of rows and columns containing no X stone, $H=R\times C$ and $G=R\times B$. Each X stone placed in $H$ deletes one index from $R$ and one from $C$. After X's $k$-th stone ($k\ge2$) we have $|R|=n+1-k$ and $|C|=n-k$. We show that X can keep the invariant
+\[
+(\ast)\qquad H\cup G \text{ contains no O stone after each X move.}
+\]
+
+\emph{Clearing rule.} Suppose $(\ast)$ holds after an X move and X has placed fewer than $n$ stones, so that $|R|\ge2$ and $|C|\ge1$. If O's next stone lies in $H$, X plays in the same column and another row of $R$, which deletes that column. If it lies in $G$, X plays in its row and any column of $C$, which deletes that row. Otherwise X plays any cell of $H$. In each case the new stone is in $H$ and is empty, and $(\ast)$ holds again.
+
+\emph{The second move.} If $o_1\notin H\cup G$ after X's second stone, the clearing rule applies from then on. Otherwise $o_1=(p,q)\in H$ (it cannot be in $G$, as $q\notin B$), and now $|R|=n-1\ge4$ and $|C|=n-2\ge3$. Depending on O's second stone $o_2$, X's third stone is chosen as follows, with $r\in R$, $c\in C$:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+$o_2$ & X's third stone\\
+\midrule
+outside $H\cup G$ & $(p,c)$ with $c\ne q$\\
+in $G$, row $s\ne p$ & $(s,q)$\\
+in $G$, row $p$ & $(p,c)$ with $c\ne q$\\
+$(p,t)\in H$, $t\ne q$ & $(p,c)$ with $c\notin\{q,t\}$\\
+$(s,q)\in H$, $s\ne p$ & $(r,q)$ with $r\notin\{p,s\}$\\
+$(s,t)\in H$, $s\ne p$, $t\ne q$ & $(p,t)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each listed cell lies in $H$ and is empty. It deletes row $p$ or column $q$, which removes $o_1$ from $H\cup G$ because $q\notin B$. It also deletes the row of $o_2$ when $o_2\in G$, and the row or column of $o_2$ when $o_2\in H$. The bounds $|R|\ge4$ and $|C|\ge3$ guarantee the required choices. Thus $(\ast)$ holds, and the clearing rule maintains it.
+
+\emph{End.} After X's $n$-th stone, $|R|=1$ and $C=\emptyset$. X uses $n-1$ rows and all $n$ columns with a single conflict pair in a row, so by Lemma~\ref{lem:threats} its completion cells are exactly the two cells of $G$. Both are empty by $(\ast)$, since X stones never lie in rows of $R$. O's $n$-th stone claims at most one of them, and X claims the other.
+\end{proof}
+
+For $n=4$ the analogous statement fails: an exhaustive search shows that even when O's transversals are ignored, X cannot force a transversal by ply $9$ on the $4\times4$ board.
+
+\section{Computational verification}
+
+We verified Theorem~\ref{thm:main} for $n=4,5$ in two independent ways.
+
+\emph{(i) Exact minimax.} A memoised search implementing Guan's Lean definition \texttt{XCanWin}~\cite{GuanCode} shows that X cannot force a win by ply $2n+1$ for $n=4$ ($4\,666$ and $84\,976$ positions for plies $7$ and $9$) and $n=5$ ($30\,559\,657$ positions for ply $11$), while X does force a win by ply $11$ on the $4\times4$ board, in agreement with \cite{Guan}.
+
+\emph{(ii) Strategy check.} Two independently written programs play the strategy (S1)--(S3) against every sequence of X moves up to X's $(n+1)$-st stone. Neither finds an X win; the two programs agree on all counts.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$n$ & X sequences reaching X's $n$-th stone & O wins at ply $2n$ & X wins by ply $2n+1$\\
+\midrule
+4 & $26\,880$ & $1\,960$ & 0\\
+5 & $3\,900\,225$ & $94\,303$ & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{(iii) Proposition~\ref{prop:needO}.} In the variant where O's transversals are ignored, the same minimax shows that X can force a transversal by ply $11$ on the $5\times5$ board ($32\,950\,624$ positions), but not by ply $9$ on the $4\times4$ board.
+
+\section{Formal verification}\label{sec:lean}
+
+The lower bound of Theorem~\ref{thm:main} is formalised in Lean~4 (v4.28.0, Mathlib v4.28.0), as an extension of Guan's development~\cite{GuanCode}. Guan's definitions of positions, transversals and of the predicate $\texttt{XCanWin}\,k\,p$ are used without change. This predicate says that X, to move at position $p$, can force a transversal using at most $k$ further stones before O completes one. We prove
+\[
+  \texttt{lower\_bound}:\quad \forall n\ge4,\ \neg\,\texttt{XCanWin}\,(n+1)\,\langle\varnothing,\varnothing\rangle,
+\]
+and, combining it with Guan's formalised upper bound $\texttt{XCanWin}\,(n+2)\,\langle\varnothing,\varnothing\rangle$ and monotonicity in $k$,
+\[
+  \texttt{optimal\_length}:\quad \forall n\ge4,\ \ n+2 \text{ is the least } k \text{ such that } \texttt{XCanWin}\,k\,\langle\varnothing,\varnothing\rangle.
+\]
+
+Since X's $k$-th stone is ply $2k-1$, this is exactly the statement that the game lasts $2n+3$ plies under optimal play.
+
+The formal proof follows Lemmas~\ref{lem:open}--\ref{lem:threats} and the case analysis above. O's replies are stated existentially, so the tie-breaking rule is not needed. The proof consists of four new files, about $560$ lines, and leaves Guan's files untouched. The Lean kernel accepts it with no \texttt{sorry}, and the only axioms it depends on are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Proposition~\ref{prop:needO} is not formalised. The files are available at \url{https://github.com/baimo923127-ops/ai-assisted-conjectures}.
+
+\section*{Use of AI tools}
+The author initiated the project, asked AI systems to search the literature for open problems, and chose this conjecture among the candidates found. The mathematical work was carried out by AI systems. Claude (Anthropic, Claude Opus 5.5) wrote the exhaustive game solver that first confirmed the conjecture for $n=4,5$, independently re-implemented the defence from the written proof, checked the proof line by line, and drafted this manuscript. OpenAI Codex (GPT-6.2 Sol) found the general proof and the explicit defence, and wrote the four Lean~4 files that formalise the lower bound; Claude rebuilt and reviewed them. In this version, correctness rests on these cross-checks, on the exhaustive computations for $n=4,5$, and on the Lean kernel, which checks the lower bound for all $n\ge4$. No independent check by human experts has been carried out yet, and the author is still working through the arguments. The author takes responsibility for the content of this manuscript. No AI system is an author of this work.
+
+\begin{thebibliography}{9}
+\bibitem{Beck} J.~Beck, \emph{Combinatorial Games: Tic-Tac-Toe Theory}, Cambridge University Press, 2008.
+\bibitem{Guan} Kevin Guan, The transversal achievement game on a square grid, arXiv:2608.13501, 2026.
+\bibitem{GuanCode} Kevin Guan, \texttt{transversal} (Lean~4 formalisation), \url{https://github.com/keverage-guan/transversal}.
+\bibitem{HKSS} D.~Hefetz, M.~Krivelevich, M.~Stojakovi\'c, T.~Szab\'o, \emph{Positional Games}, Birkh\"auser, 2014.
+\bibitem{Ran} \v{Z}.~Ran\dj elovi\'c, The transversal game, Discrete Math.\ Theor.\ Comput.\ Sci.\ \textbf{28}:3 (2026), \href{https://doi.org/10.46298/dmtcs.19063}{doi:10.46298/dmtcs.19063}; arXiv:2401.16768.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,5 @@
+grid n=240 L=24.0: best Gaussian pump purity 0.81318110 at a=0.244238, b=6.61e-10
+  start 0: general pump purity 0.81417784  gain over Gaussian +9.967e-04
+  start 1: general pump purity 0.82336995  gain over Gaussian +1.019e-02
+  start 2: general pump purity 0.82409145  gain over Gaussian +1.091e-02
+  start 3: general pump purity 0.83476123  gain over Gaussian +2.158e-02

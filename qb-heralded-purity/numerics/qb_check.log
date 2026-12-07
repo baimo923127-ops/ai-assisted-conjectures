@@ -1,0 +1,7 @@
+Fock-space optimum purity 0.9122364859976271
+grid check (BS sign +1): purity 0.9122364860  entropy 0.19503901
+grid check (BS sign -1): purity 0.9122364860  entropy 0.19503901
+best squeezed vacuum on 301x144 grid (Fock N=100): (np.float64(0.9119004417943338), np.float64(0.28), np.float64(0.0))
+polished Gaussian optimum: 0.911909336979764 [-0.284329    3.14159268]
+grid-method purity at Gaussian optimum: (np.float64(0.9119093369797635), np.float64(0.19662234550491745))
+large |r| check: [np.float64(0.4899), np.float64(0.3937), np.float64(0.2975), np.float64(0.3937), np.float64(0.2975), np.float64(0.3937), np.float64(0.4899), np.float64(0.3937)]

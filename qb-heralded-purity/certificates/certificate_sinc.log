@@ -1,0 +1,4 @@
+Gaussian supremum in [0.8022516561934, 0.8022600000000] (1821 certified subintervals)
+Continuous polynomial-Gaussian trial = [0.8031693168652, 0.8031693168653]
+Trial minus Gaussian supremum in [0.0009093168652, 0.0009176606719]
+PASS (0.483 s)

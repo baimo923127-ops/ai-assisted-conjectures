@@ -1,0 +1,544 @@
+\documentclass[pra,onecolumn,superscriptaddress,longbibliography,nofootinbib]{revtex4-2}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\braket}[2]{\langle #1|#2\rangle}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Pstar}{P_{*}}
+\newcommand{\PG}{P_{\mathrm G}}
+\newcommand{\e}{\varepsilon}
+\newcommand{\eo}{e_0}
+\newcommand{\todo}[1]{\textbf{[TODO: #1]}}
+
+\begin{document}
+
+\title{Non-Gaussian pumps can beat Gaussian ones:\\ disproof and quantitative analysis of the Quesada--Bra\'nczyk conjecture}
+
+\author{Zihong Wei}
+\email[ORCID: ]{0009-0004-4624-7065}
+\noaffiliation
+
+\date{Preprint, December 7, 2026}
+
+\begin{abstract}
+Quesada and Bra\'nczyk [Phys.\ Rev.\ A \textbf{98}, 043813 (2018)] conjectured that whenever the phase-matching function of a waveguided parametric source is non-Gaussian, the pump spectrum that maximizes the spectral purity of heralded single photons is Gaussian. In quantum-optical terms: a beam splitter fed with a fixed non-Gaussian state generates the least entanglement when its other input is a squeezed state. We disprove the conjecture and quantify the gap. Near the Gaussian regime we determine the leading-order impurity left by the best Gaussian partner and by the best unrestricted partner, with explicit remainder bounds. At leading order only even Hermite components of order at least four can be exploited, and a non-Gaussian partner removes at most a fraction $(y/(2-y))^2\le 1/49$ of the residual impurity, where $y=\sin^2\theta\cos^2\theta$ is fixed by the group-velocity mismatch. We give computer-assisted rigorous counterexamples, among them the ideal sinc phase-matching function at symmetric group-velocity matching: no Gaussian pump exceeds purity $0.80226$, while an explicit polynomial-times-Gaussian pump exceeds $0.80316$. Far from the Gaussian regime the advantage need not be small: at symmetric group-velocity matching the supremum of the relative gain lies in $[1/2,1)$. In this balanced case the purity is twice the fourth power of the $L^4$ norm of a short-time Fourier transform, so the conjecture becomes a question about Lieb's inequality with one function held fixed. For uniformly poled sources the practical message is reassuring: an explicit non-Gaussian pump gains $9.1\times10^{-4}$ in purity, and numerical optimization indicates that the optimal gain is not much larger.
+\end{abstract}
+
+\maketitle
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+Heralded single photons from spontaneous parametric down-conversion (SPDC) or four-wave mixing are pure only if the joint spectral amplitude (JSA) of the photon pair factorizes~\cite{Law2000,Grice2001,Mosley2008}. The heralded purity equals $P=\sum_k\lambda_k^2$, where $\lambda_k$ are the Schmidt probabilities of the JSA. In a waveguide at low gain the JSA is the product of the pump envelope and the phase-matching function (PMF). For a uniformly poled crystal the PMF is a sinc function, and with a Gaussian pump the purity is limited to about $0.80$~\cite{Graffitti2018design}. This limit motivated a decade of domain engineering that makes the PMF Gaussian~\cite{Branczyk2011,Dixon2013,Dosseva2016,Graffitti2018optica,Faleo2026}.
+
+Quesada and Bra\'nczyk proved that the JSA factorizes only if both the pump and the PMF are Gaussian~\cite{QB2018}. For the case where one of the two functions is non-Gaussian they developed an optimization framework. Their small-angle calculation optimized the order-$\theta^2$ purity, and their numerical study considered a sinc PMF; in both cases the best partner they found was Gaussian. They conjectured that a Gaussian partner always maximizes the purity when one spectral function is fixed and non-Gaussian (Ref.~\cite{QB2018}, Conjecture~1). They also translated the statement into the language of linear optics: when a non-Gaussian state is mixed with another state on a beam splitter, the output is least entangled when the other state is squeezed. Gaussian pump shaping is used experimentally together with Gaussian quasi-phase matching~\cite{Faleo2026}. To our knowledge it has been neither proved nor disproved; we checked the roughly thirty works that cite Ref.~\cite{QB2018}.
+
+\paragraph*{Results.} The conjecture is false, and the failure has a precise structure.
+\begin{enumerate}
+\item \emph{Near the Gaussian regime} (Sec.~\ref{sec:pert}) we compute the leading-order impurity left by the best Gaussian and by the best unrestricted partner, with explicit remainder bounds (Theorem~\ref{thm:pert}). At order $e^2$ a non-Gaussian partner helps exactly when the deviation from the best Gaussian has an even Hermite component of order $N\ge4$; purely odd deviations give nothing at this order. The leading-order relative gain is at most $(y/(2-y))^2\le1/49$, with $y=\sin^2\theta\cos^2\theta$, and this bound behaves as $\theta^4/4$ at small mismatch angle. This is consistent with the small-angle analysis of Ref.~\cite{QB2018}, which found no gain at order $\theta^2$.
+\item \emph{Rigorous counterexamples} (Sec.~\ref{sec:counter}) at finite deviation: a two-level input, a finite-dimensional input whose relative gain exceeds $1/49$, and the ideal sinc PMF at symmetric group-velocity matching. For the last one no Gaussian pump exceeds purity $0.80226$, while an explicit pump reaches $0.8031693$ (rounded; Theorem~\ref{thm:counter}).
+\item \emph{Far from the Gaussian regime} (Sec.~\ref{sec:global}), at symmetric group-velocity matching, the supremum of the relative gain lies in $[1/2,1)$ (Theorem~\ref{thm:global}). A comb of Gaussian peaks makes every Gaussian pump nearly useless ($\PG\to0$) while the optimal pump still reaches purity $1/2$.
+\item \emph{Structure.} In the balanced case the purity is twice the fourth power of the $L^4$ norm of a cross-ambiguity function (short-time Fourier transform), $P(f,g)=2\|\mathcal A(f,g)\|_4^4$ (Proposition~\ref{prop:tf}). The conjecture thus becomes a question about Lieb's sharp $L^4$ inequality~\cite{Lieb1990} with one of the two functions held fixed. We also prove a quantitative stability lemma for mixing with the vacuum (Lemma~\ref{lem:stab}) with the sharp $\sqrt\delta$ rate and an explicit constant.
+\end{enumerate}
+
+\paragraph*{Relation to previous work.} Mixing two \emph{identical} copies on a balanced beam splitter is a classical test of Gaussianity: the output is a product state if and only if the input is Gaussian~\cite{Cushen1971,Wolf2006,Cuesta2019}. This test has recently been turned into non-Gaussianity measures and testing protocols~\cite{HahnTakagi2025,BuLi2025,Girardi2025,Dai2026}. In particular the identity behind our Eq.~\eqref{eq:tf} for identical inputs is Eq.~(8) of Ref.~\cite{HahnTakagi2025}, and the commutation of common Gaussian unitaries with real mixing (our Sec.~\ref{sec:sym}) appears in Refs.~\cite{BuLi2025,Dai2026}. The entanglement a beam splitter generates from a state and the \emph{vacuum} has also been studied extensively, culminating in the proof that balanced beam splitters maximize it~\cite{Kim2002,Asboth2005,LupuGladstein2025,Hertz2026}. The question here is different: the two inputs differ, one is fixed, and we \emph{minimize} the entanglement over the other. In time-frequency analysis, choosing the window that maximizes an $\ell^p$ norm of the Gabor transform of a given signal is a known heuristic~\cite{JonesParks1990,Ricaud2014}; Ricaud \emph{et al.}~\cite{Ricaud2014} study the discrete version of our balanced problem, prove convergence of their algorithm to a critical point, and observe non-Gaussian optimal windows. For the continuous fixed-window problem on subsets of finite measure the existence of optimizers is known~\cite{NicolaRomeroTrapasso}. Here we compare the unrestricted and the Gaussian suprema on the whole time-frequency plane for specified non-Gaussian inputs.
+
+\paragraph*{Practical message.} For the sinc PMF an explicit non-Gaussian pump improves the purity by $9.1\times10^{-4}$, and numerical optimization suggests the optimal improvement is about $10^{-3}$. Domain engineering of the PMF therefore remains the right tool. In the ideal model, for strongly non-Gaussian PMFs such as comb-like phase matching, a Gaussian pump can be far from optimal.
+
+%=====================================================================
+\section{Setting}\label{sec:setting}
+%=====================================================================
+
+\subsection{From the joint spectral amplitude to a beam splitter}\label{sec:jsa}
+
+We work at low gain, in a single spatial mode, with a linearized phase mismatch and without group-velocity dispersion, as in Ref.~\cite{QB2018}. Writing $\Omega_{s,i}$ for the detunings of signal and idler, the JSA is
+\begin{equation}
+F(\Omega_s,\Omega_i)\propto \alpha(\Omega_s+\Omega_i)\,\Phi(k_s\Omega_s+k_i\Omega_i),\qquad k_{s,i}=k_p'-k_{s,i}',
+\end{equation}
+where $\alpha$ is the pump envelope, $\Phi$ the PMF and $k'$ the inverse group velocities. Factorization requires $k_sk_i<0$. Rescale $\Omega_s=\lambda x$, $\Omega_i=\mu y$ with $k_s\lambda^2+k_i\mu^2=0$. The two arguments then become orthogonal linear forms, and after absorbing constant factors into $\alpha$ and $\Phi$,
+\begin{equation}\label{eq:jsa-bs}
+F(x,y)\propto \gamma(tx+ry)\,\varphi(-rx+ty),\qquad t=\cos\theta,\ r=\sin\theta,\qquad \tan^2\theta=-k_s/k_i .
+\end{equation}
+Symmetric group-velocity matching, $k_s=-k_i$, gives $\theta=\pi/4$. Here $(t,r)=(\lambda,\mu)/(\lambda^2+\mu^2)^{1/2}$ with $\lambda,\mu>0$, and the PMF coefficient vector $(k_s\lambda,k_i\mu)$ is proportional to $(-r,t)$; the signed factor is absorbed into $\varphi$. Placing the PMF in the first input, as in Ref.~\cite{QB2018}, gives the complementary angle. Local rescalings and local unitaries do not change the Schmidt spectrum. Up to such operations, Eq.~\eqref{eq:jsa-bs} is the two-mode wavefunction of $U_\theta(\ket\gamma\otimes\ket\varphi)$, where $U_\theta$ is a real beam splitter and $\ket\gamma,\ket\varphi$ are the single-mode states with wavefunctions $\gamma,\varphi$. Complex Gaussian functions (with arbitrary centre, width, chirp and linear phase) correspond exactly to pure Gaussian states. The heralded purity is $P=\Tr\rho_A^2$ for either reduced state.
+
+We fix the beam-splitter convention $a^\dagger\mapsto ta^\dagger+rb^\dagger$, $b^\dagger\mapsto -ra^\dagger+tb^\dagger$, and write $P(\varphi,\gamma)=P(\varphi,\gamma;\theta)$ for the reduced purity of $U_\theta(\ket\varphi\otimes\ket\gamma)$. If $X$ exchanges the two modes and $\mathcal P_2$ is parity on the second mode, then $XU_\theta X=U_{-\theta}=\mathcal P_2U_\theta\mathcal P_2$. Output swaps and output parities preserve the reduced purity, and the remaining input parity can be absorbed into the variable partner, since both partner classes (all states, Gaussian states) are parity invariant. So the roles of pump and PMF are interchangeable, and we always call the fixed function $\varphi$.
+
+\begin{definition}
+For a normalized state $\varphi$ let $\Pstar(\varphi)=\sup_\gamma P(\varphi,\gamma)$, with the supremum over all normalized pure states, and $\PG(\varphi)=\sup_{\gamma\ \mathrm{Gaussian}}P(\varphi,\gamma)$. When $\PG<1$, the \emph{relative gain} is
+\begin{equation}
+R(\varphi)=\frac{\Pstar(\varphi)-\PG(\varphi)}{1-\PG(\varphi)}\in[0,1],
+\end{equation}
+the fraction of the impurity left by the best Gaussian partner that an optimal partner removes.
+\end{definition}
+
+In this language the Quesada--Bra\'nczyk (QB) conjecture asserts $\Pstar(\varphi)=\PG(\varphi)$ for non-Gaussian $\varphi$, with the supremum attained only by Gaussian partners.
+
+\subsection{Symmetries and the two-copy formula}\label{sec:sym}
+
+\emph{Displacements.} $U(D(\alpha)\otimes D(\beta))U^\dagger=D(t\alpha-r\beta)\otimes D(r\alpha+t\beta)$. Displacing either input therefore changes the output only by local unitaries, and $P$ is unchanged.
+
+\emph{Common Gaussian unitaries.} Applying the same single-mode squeezer (or any common single-mode symplectic transformation) to both inputs commutes with a real beam splitter, because $a^{\dagger2}+b^{\dagger2}$ is invariant under real rotations of $(a,b)$~\cite{BuLi2025,Dai2026}. Together with displacements, this implies that $\Pstar$ and $\PG$ are invariant when a common Gaussian unitary is applied to $\varphi$. In particular we may move any chosen Gaussian state to the vacuum.
+
+\emph{The swap formula.} Let $\Psi$ be a normalized two-mode output and let $S_A$ swap the $A$ modes of two copies of it. Then
+\begin{equation}\label{eq:swap}
+P=\langle\Psi^{\otimes2},S_A\Psi^{\otimes2}\rangle,\qquad
+L:=1-P=2\|E\Psi^{\otimes 2}\|^2,\qquad E=\tfrac12(I-S_A).
+\end{equation}
+Since $E$ is a projection and $\|\Psi^{\otimes2}-\Phi^{\otimes2}\|\le2\|\Psi-\Phi\|$, the square root of the impurity is Lipschitz:
+\begin{equation}\label{eq:lip}
+\bigl|\sqrt{L(\Psi)}-\sqrt{L(\Phi)}\bigr|\le 2\sqrt2\,\|\Psi-\Phi\| .
+\end{equation}
+Controlling $\sqrt L$ rather than $L$ is what makes the localization arguments below sharp.
+
+\emph{Difference modes.} Rotate two copies of an input into sum and difference modes, $(a_1\pm a_2)/\sqrt2$. Let $\sigma_\gamma$ denote the reduced state of the difference mode of $\gamma\otimes\gamma$. It is supported on even photon numbers, because exchanging the copies leaves $\gamma\otimes\gamma$ invariant and acts as parity on the difference mode. The two copies of the beam splitter act identically on the sum modes and on the difference modes. The swap $S_A$ flips the sign of the output $A$ difference mode. Pulled back to the inputs, it acts trivially on the sum modes and, on the pair of input difference modes, as the passive unitary implementing the reflection
+\begin{equation}\label{eq:refl}
+M=I-2uu^{\mathsf T}=\begin{pmatrix}r^2-t^2&2rt\\2rt&t^2-r^2\end{pmatrix},\qquad u=(t,-r)^{\mathsf T}.
+\end{equation}
+Here $u$ is the input combination that the beam splitter sends to output $A$. Changing the sign of the second difference mode conjugates $M$ by $\operatorname{diag}(1,-1)$ and leaves all expectations below unchanged, because the states $\sigma$ are even. Two consequences follow.
+
+(i) \emph{Vacuum partner.} If one input is the vacuum $\eo$, then, with $p_n=\bra n\sigma_\gamma\ket n$ and $\Delta(\gamma)=1-p_0$,
+\begin{equation}\label{eq:vac}
+P(\eo,\gamma)=\sum_{n\ \mathrm{even}}p_n\cos^n2\theta,\qquad L(\eo,\gamma)\ge\kappa\,\Delta(\gamma),\qquad \kappa:=\sin^22\theta=4r^2t^2 .
+\end{equation}
+Indeed, the amplitude for $n$ photons in the second mode to remain there under $M$ is $(t^2-r^2)^n$, and $1-\cos^n2\theta\ge1-\cos^22\theta=\kappa$ for even $n\ge2$. At $\theta=\pi/4$ this is the two-copy form of the purity after $50\%$ loss~\cite{Hertz2026}.
+
+(ii) \emph{Balanced beam splitter.} At $\theta=\pi/4$ the reflection exchanges the two difference modes (up to a sign). Hence
+\begin{equation}\label{eq:balanced}
+P(\varphi,\gamma)=\Tr(\sigma_\varphi\sigma_\gamma),\qquad
+P(\varphi,\varphi)\le\Pstar(\varphi)\le\|\sigma_\varphi\|_{\mathrm{op}}\le\sqrt{P(\varphi,\varphi)} .
+\end{equation}
+For a pure Gaussian $G=D(\alpha)S\ket0$ the difference mode of $G\otimes G$ is the centred squeezed vacuum $S\ket0$, since the displacement goes to the sum mode. Therefore
+\begin{equation}\label{eq:PGbal}
+\PG(\varphi)=\sup_{S}\ \bra0S^\dagger\sigma_\varphi S\ket0 .
+\end{equation}
+
+\subsection{Time-frequency form of the balanced problem}\label{sec:tf}
+
+For $f,g\in L^2(\mathbb R)$ define the cross-ambiguity function
+\begin{equation}
+\mathcal A(f,g)(h,\xi)=\int_{\mathbb R}f(x+h)\,\overline{g(x)}\,e^{-2\pi i\xi x}\,dx .
+\end{equation}
+Up to a phase and a linear change of variables it is the short-time Fourier transform of $f$ with window $g$, and also the Weyl characteristic function $\bra g D\ket f$.
+
+\begin{proposition}\label{prop:tf}
+For normalized wavefunctions $f,g$ at $\theta=\pi/4$,
+\begin{equation}\label{eq:tf}
+P(f,g)=2\int_{\mathbb R^2}|\mathcal A(f,f)|^2\,|\mathcal A(g,g)|^2\,dh\,d\xi=2\int_{\mathbb R^2}|\mathcal A(f,g)|^4\,dh\,d\xi .
+\end{equation}
+For $f=g$ this equals $2\|f\|_{U^3(\mathbb R)}^8$, twice the eighth power of the Gowers--Host--Kra $U^3$ norm~\cite{Gowers2001,EisnerTao2012}.
+\end{proposition}
+
+\begin{proof}
+Write $z=(h,\xi)$ and $\chi_\rho(z)=\int\rho(x+h,x)e^{-2\pi i\xi x}\,dx$; Plancherel in $x$ gives $\Tr\rho^2=\int|\chi_\rho(z)|^2\,dz$. For the first output mode, $|\chi_{\rho_A}(z)|=|\mathcal A(f,f)(tz)\,\mathcal A(g,g)(-rz)|$. At $\theta=\pi/4$ the change of variables $z=\sqrt2\,w$ has Jacobian $2$, and $|\mathcal A(g,g)(-w)|=|\mathcal A(g,g)(w)|$; this gives the first integral. Define the symplectic Fourier transform $(\mathcal F_\sigma H)(a,b)=\iint H(h,\xi)\,e^{-2\pi i(hb-\xi a)}\,dh\,d\xi$. Expanding $|\mathcal A(f,g)|^2$ and applying Fourier inversion in $\xi$ sets $x-y=a$; the substitution $u=y+h$, $v=y$ separates the remaining integrals and yields $\mathcal F_\sigma(|\mathcal A(f,g)|^2)=\mathcal A(f,f)\overline{\mathcal A(g,g)}$, the fundamental identity of time-frequency analysis~\cite{Grochenig2001}. Plancherel gives the second integral. These computations hold for Schwartz functions and extend to $L^2$ by density. For $f=g$ the first form is Eq.~(8) of Ref.~\cite{HahnTakagi2025}. The $U^3$ form follows from the recursion $\|f\|_{U^3}^8=\int\|\Delta_hf\|_{U^2}^4\,dh$, with $\Delta_hf(x)=f(x+h)\overline{f(x)}$, together with $\|\psi\|_{U^2}=\|\widehat\psi\|_4$. We checked Eq.~\eqref{eq:tf} numerically on six pairs of states against a direct Schmidt decomposition of the output wavefunction, and for one pair against the exact rational value of Theorem~\ref{thm:counter}(c).
+\end{proof}
+
+Lieb's inequality for ambiguity functions~\cite{Lieb1990} states $\int|\mathcal A(f,g)|^p\le(2/p)\|f\|_2^p\|g\|_2^p$ for $2<p<\infty$; for nonzero inputs, equality holds exactly for pairs of Gaussians with the same complex quadratic coefficient (each may be translated, modulated and multiplied by a phase). For $p=4$ this is $P\le1$, with equality exactly when both inputs are Gaussian with the same covariance. This recovers, in the balanced single-mode pure-state case, the factorization theorem of Ref.~\cite{QB2018} and the quantum Darmois--Skitovich theorem~\cite{Cuesta2019}; for $f=g$ the same sharp constant appears as $\|f\|_{U^3}\le2^{-1/8}\|f\|_2$~\cite{EisnerTao2012}. The balanced QB problem is therefore \emph{Lieb's $L^4$ problem with one function fixed}: given $f$, maximize $\|\mathcal A(f,g)\|_4$ over unit vectors $g$. Since $|\mathcal A(f,g)(h,\xi)|=|\mathcal A(g,f)(-h,-\xi)|$, this is the same as finding the best signal for a fixed non-Gaussian window. For the inputs treated below the supremum over all $g$ strictly exceeds the supremum over Gaussian $g$, in line with the numerical observations of Ref.~\cite{Ricaud2014}.
+
+%=====================================================================
+\section{Main results}\label{sec:results}
+%=====================================================================
+
+Let $\e\in\mathbb R$, $\theta\in(0,\pi/2)$, $\kappa=4r^2t^2$, and write states near the vacuum as
+\begin{equation}\label{eq:phieps}
+\varphi_\e=\frac{\eo+\e h}{\sqrt{1+\e^2}},\qquad \|h\|=1,\qquad h_0=h_1=h_2=0,\qquad e:=|\e| .
+\end{equation}
+This parametrization covers every state close to the Gaussian manifold, measured from its best Gaussian approximation. Move the Gaussian of maximal overlap to the vacuum by a common Gaussian unitary (Sec.~\ref{sec:sym}). Stationarity of the overlap then removes the components along the tangent directions $\ket1,i\ket1,\ket2,i\ket2$ (Appendix~\ref{app:global}). We allow complex $h$ with infinite support. For $N\ge3$ define
+\begin{equation}\label{eq:cd}
+c_N=1-t^{2N}-r^{2N},\qquad d_N=\frac{(1+(-1)^N)^2(rt)^{2N}}{c_N},\qquad
+A(h)=\sum_{N\ge3}|h_N|^2c_N,\qquad B(h)=\sum_{N\ge3}|h_N|^2(c_N-d_N).
+\end{equation}
+Thus $d_N=4(rt)^{2N}/c_N$ for even $N$ and $d_N=0$ for odd $N$. Write $D_h=A(h)-B(h)=\sum_N|h_N|^2d_N$.
+
+\begin{theorem}[Leading order with explicit remainder]\label{thm:pert}
+Let
+\begin{equation}
+K=\frac{24}{\sqrt\kappa},\qquad e_{\max}=\min\Bigl\{\sqrt{\kappa/960},\ \frac1{4(1+K)}\Bigr\},\qquad C=70(1+K)^3+16K^2 .
+\end{equation}
+For $0\le e\le e_{\max}$ and every $h$ as in Eq.~\eqref{eq:phieps},
+\begin{equation}\label{eq:main}
+\bigl|1-\PG(\varphi_\e)-2e^2A(h)\bigr|\le Ce^3,\qquad \bigl|1-\Pstar(\varphi_\e)-2e^2B(h)\bigr|\le Ce^3 .
+\end{equation}
+\end{theorem}
+
+The constants are uniform in $h$, and no moment or energy assumption is needed. Only bounded operators and Hilbert-space norms enter the proof.
+
+\begin{corollary}[Selection rule and counterexamples]\label{cor:sel}
+$\Pstar(\varphi_\e)-\PG(\varphi_\e)\ge2e^2(D_h-Ce)$. Hence the QB conjecture fails for every $\theta\in(0,\pi/2)$ and every $h$ with a nonzero even component $h_N$, $N\ge4$, once $0<e<\min(e_{\max},D_h/C)$. Odd components do not contribute at order $e^2$. For example, at $\theta=\pi/4$ and $h=\ket4$ one has $D_h=1/56$, $K=24$ and $C=1\,102\,966$. For $\e=10^{-9}$ and the input $\varphi\propto\ket0+\e\ket4$, the partner $\gamma\propto\ket0+(\e/7)\ket4$ gives a higher purity than every Gaussian partner.
+\end{corollary}
+
+\begin{corollary}[Universal suppression]\label{cor:univ}
+Under the hypotheses of Theorem~\ref{thm:pert}, for fixed $\theta$ and $h$, $\lim_{\e\to0}R(\varphi_\e)=D_h/A(h)$. Moreover
+\begin{equation}\label{eq:univ}
+\sup_h\lim_{\e\to0}R(\varphi_\e)=\Bigl(\frac{y}{2-y}\Bigr)^2,\qquad y=r^2t^2=\tfrac14\sin^22\theta,
+\end{equation}
+attained only for $h=\ket4$ up to a phase. The bound increases strictly with $y$, so its maximum over angles is $1/49$, attained only at $\theta=\pi/4$; as $\theta\to0$ it behaves as $\theta^4/4+O(\theta^6)$.
+\end{corollary}
+
+\begin{proof}
+$D_h/A(h)$ is a weighted average of $d_N/c_N$ with weights $|h_N|^2c_N/A(h)$. The ratio vanishes for odd $N$, and for even $N\ge4$ it equals $4(rt)^{2N}/c_N^2$, which is strictly decreasing in $N$ because $0<rt\le1/2$ and $c_N$ increases. The supremum is therefore the value at $N=4$. Using $t^8+r^8=1-4y+2y^2$ one gets $c_4=2y(2-y)$, so $4(rt)^8/c_4^2=y^2/(2-y)^2$.
+\end{proof}
+
+The order of limits matters: the angle is fixed first and $\e\to0$; only then $\theta\to0$. The $\theta^4$ behaviour is consistent with the small-angle expansion of Ref.~\cite{QB2018}, which optimizes the $\theta^2$ coefficient of the purity and saw no advantage. Away from the perturbative regime the bound $1/49$ does not hold (Theorem~\ref{thm:counter}(c)).
+
+\begin{theorem}[Rigorous counterexamples at finite deviation]\label{thm:counter}
+The following hold (computer-assisted, with exact rational or interval arithmetic).
+\begin{enumerate}
+\item[(a)] $\theta=\pi/4$, $\varphi=(\ket0+\ket1)/\sqrt2$. Let $\gamma_{\rm tr}$ have unnormalized Fock coefficients $(1,\allowbreak-0.20254,\allowbreak0.03546,\allowbreak-0.00519,\allowbreak0.00064)$ on $\ket0,\ket2,\ket4,\ket6,\ket8$. Then
+\begin{equation*}
+\PG\in[0.9119093369797,\ 0.9119093369798],\qquad P(\varphi,\gamma_{\rm tr})\in[0.9122364778271,\ 0.9122364778272],
+\end{equation*}
+so the gain exceeds $3.271\times10^{-4}$.
+\item[(b)] Ideal sinc PMF at symmetric group-velocity matching. Let the pump have conjugate-domain envelope $g_{\rm tr}(u)\propto e^{-u^2}(1+0.11u^2-0.09u^4)$. Then
+\begin{equation*}
+\sup_{\text{Gaussian pumps}}P\in[0.8022516561934,\ 0.80226],\qquad P[g_{\rm tr}]\in[0.8031693168652,\ 0.8031693168653],
+\end{equation*}
+so the gain exceeds $9.093\times10^{-4}$.
+\item[(c)] $\theta=\pi/4$, $\varphi=(\ket0+\sqrt{3/2}\ket4)/\sqrt{5/2}$: $P(\varphi,\varphi)=2203883/5120000$ and $\PG(\varphi)<383/1000$. Hence $R(\varphi)>242923/3159040>0.0768$, more than three times the perturbative bound $1/49$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Balanced beam splitter, far from Gaussian]\label{thm:global}
+At $\theta=\pi/4$, over all normalized pure $\varphi$ with $\PG(\varphi)<1$,
+\begin{equation}
+\frac12\le\sup_\varphi R(\varphi)<1 .
+\end{equation}
+The lower bound is approached by a comb of Gaussian peaks with $\PG\to0$ and $\Pstar\to1/2$. The upper bound is qualitative: it rests on a stability theorem for the $U^3$ norm whose modulus is not explicit.
+\end{theorem}
+
+\begin{table}[t]
+\caption{Rigorous results. Here $\Delta P=\Pstar-\PG$ and $R=\Delta P/(1-\PG)$; ``CA'' marks computer-assisted proofs in exact or interval arithmetic.}
+\label{tab:summary}
+\begin{ruledtabular}
+\begin{tabular}{lllll}
+Input $\varphi$ & $\theta$ & best Gaussian $\PG$ & lower bound on $\Pstar$ & Status \\
+\hline
+$\varphi_\e$ of Eq.~\eqref{eq:phieps}, $e\le e_{\max}$ & $(0,\pi/2)$ & $1-2e^2A+O(e^3)$ & $\ge1-2e^2B-Ce^3$ & Theorem~\ref{thm:pert} \\
+$(\ket0+\ket1)/\sqrt2$ & $\pi/4$ & $\approx0.91190934$ & $0.91223647$ & CA \\
+ideal sinc PMF & $\pi/4$ & $\le0.80226$ & $0.80316931$ & CA \\
+$(\ket0+\sqrt{3/2}\ket4)/\sqrt{5/2}$ & $\pi/4$ & $<0.383$ & $0.43044589$ & CA ($R>0.0768$) \\
+Gaussian comb $f_{a,N}$ & $\pi/4$ & $\to0$ & $\to1/2$ & analytic ($R\to1/2$)
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+%=====================================================================
+\section{Perturbation theory near the Gaussian manifold}\label{sec:pert}
+%=====================================================================
+
+The proof of Theorem~\ref{thm:pert} has three ingredients: a stability lemma that localizes every nearly optimal partner near a coherent state, an expansion of the impurity of a nearly product output with an explicit cubic error, and an exact decomposition of the quadratic term into photon-number sectors. Full details are in Appendices~\ref{app:stab} and~\ref{app:pert}.
+
+\subsection{Stability for mixing with the vacuum}
+
+\begin{lemma}[Stability]\label{lem:stab}
+Let $\gamma$ be a normalized single-mode state, $\theta\in(0,\pi/2)$ and $\delta=L(\eo,\gamma)$. If $\delta\le\kappa/30$, then after a displacement and a global phase
+\begin{equation}
+\gamma=\frac{\eo+\eta}{\sqrt{1+\|\eta\|^2}},\qquad \eta_0=\eta_1=0,\qquad \|\eta\|\le4\sqrt{\delta/\kappa}.
+\end{equation}
+In particular $\gamma$ is within distance $4\sqrt{\delta/\kappa}$ of a coherent state.
+\end{lemma}
+
+A beam splitter that leaves its output almost pure when one input is the vacuum forces the other input to be almost coherent. The constant is explicit and independent of energy, and the square-root exponent is sharp at every fixed $\theta$. For a squeezed vacuum $S(s)\ket0$ the nearest coherent state is the vacuum, the squared distance is $2-2/\sqrt{\cosh s}\sim s^2/2$, and the reduced covariance gives $\delta=1-(1+\kappa\sinh^2s)^{-1/2}\sim\kappa s^2/2$. A bound of the same order also follows from the quantitative generalized Wehrl inequality of Frank, Nicola and Tilli~\cite[Theorem~3]{FrankNicolaTilli} with $\Phi(u)=u^2$, using $\Delta=1-2\int u(\alpha)^2\,d^2\alpha/\pi$ and $\Delta\le\delta/\kappa$; our copy-space proof gives the explicit constant and centred coordinates. The stable quantum Darmois--Skitovich theorem of Ref.~\cite{Cuesta2019} assumes an output close in trace norm to a product state, imposes moment conditions on the inputs, and controls their Hilbert--Schmidt distance to Gaussians with rate $\epsilon^{1/3}+(\log1/\epsilon)^{-1/2}$.
+
+\emph{Idea of proof.} By Eq.~\eqref{eq:vac}, $\Delta(\gamma)\le\delta/\kappa$, where $\Delta$ is the probability that the difference mode of two copies is excited. Passing to $m=16$ copies, an operator inequality shows that all $m-1$ relative modes are simultaneously in the vacuum with probability at least $1-(m-1)\Delta$. Writing this probability with the coherent-state resolution of the identity on the collective mode gives $m\int|\braket\alpha\gamma|^{2m}d^2\alpha/\pi$. It forces the maximal coherent overlap $T$ to exceed $3/4$. A second, two-copy estimate at the maximizing coherent state turns $T>3/4$ into the $\sqrt\delta$ bound.
+
+\subsection{Proof of Theorem~\ref{thm:pert} in outline}
+
+\emph{Localization.} Both suprema may be restricted to partners that do at least as well as the vacuum. For such $\gamma$, Eq.~\eqref{eq:lip} and $\|\varphi_\e-\eo\|\le e$ give
+\begin{equation}
+\sqrt{L(\eo,\gamma)}\le\sqrt{L(\varphi_\e,\gamma)}+2\sqrt2e\le\sqrt{L(\varphi_\e,\eo)}+2\sqrt2e\le4\sqrt2\,e .
+\end{equation}
+For $e\le\sqrt{\kappa/960}$ Lemma~\ref{lem:stab} applies. Displacing only the partner (which keeps $\varphi_\e$ fixed and $P$ unchanged), every competitive partner is $(\eo+\eta)/\sqrt{1+q^2}$ with $q=\|\eta\|\le Ke$.
+
+\emph{Near-product expansion.} The unnormalized output is $\Omega+V+W$ with $V=U(\e h\otimes\eo+\eo\otimes\eta)$ and $W=U(\e h\otimes\eta)$. Let $\Pi$ project onto outputs with both photon numbers nonzero, and $s=e+q\le1/4$. Then (Appendix~\ref{app:pert})
+\begin{equation}\label{eq:expand}
+\bigl|L(\varphi_\e,\gamma)-2\|\Pi V\|^2\bigr|\le70s^3 .
+\end{equation}
+
+\emph{Sector decomposition.} Let $v_N=\Pi U\ket{N,0}$ and $w_N=\Pi U\ket{0,N}$. Photon-number conservation gives $\|\Pi V\|^2=\sum_N\|\e h_Nv_N+\eta_Nw_N\|^2$. Binomial expansion gives $\|v_N\|^2=\|w_N\|^2=c_N$ and
+\begin{equation}
+\langle w_N,v_N\rangle=(rt)^N\sum_{k=1}^{N-1}\binom Nk(-1)^k=-(1+(-1)^N)(rt)^N .
+\end{equation}
+The removed end points $k=0,N$ are exactly the components that $\Pi$ discards. The $N=1$ sector vanishes, and the $N=2$ sector contains only the partner. For $N\ge3$, completing the square gives the minimum $e^2|h_N|^2(c_N-d_N)$, attained by
+\begin{equation}\label{eq:trial}
+\eta^{\mathrm{tr}}_N=-\e h_N\langle w_N,v_N\rangle/c_N\quad(N\ge3),\qquad \eta^{\mathrm{tr}}_0=\eta^{\mathrm{tr}}_1=\eta^{\mathrm{tr}}_2=0 .
+\end{equation}
+This gives the $\Pstar$ part of Eq.~\eqref{eq:main}.
+
+\emph{Gaussian partners.} A competitive Gaussian partner, displaced to its maximal coherent overlap, is a squeezed vacuum with $|z|\le\sqrt2Ke<1/2$. Its odd components vanish and $\|\eta_{\ge4}\|\le4K^2e^2$. It can therefore cancel only an $O(e^3)$ part of the even sectors $N\ge4$, and $2\|\Pi V\|^2\ge2e^2A-16K^2e^3$. The vacuum partner attains $e^2A$ in the quadratic form, which gives the $\PG$ part.
+
+The mechanism is now transparent. A Gaussian partner has only one quadratic degree of freedom, the $N=2$ sector, and the sectors do not couple. An unrestricted partner can place amplitude in every sector $N\ge4$ and interfere with the input's deviation there. The interference term $\langle w_N,v_N\rangle$ vanishes identically for odd $N$, which is the selection rule.
+
+%=====================================================================
+\section{Counterexamples at finite deviation}\label{sec:counter}
+%=====================================================================
+
+\subsection{Two-level input}
+
+Take $\theta=\pi/4$ and $\varphi=(\ket0+\ket1)/\sqrt2$. Rotating two copies into sum and difference modes gives the difference-mode state on $\{\ket0,\ket2\}$
+\begin{equation}\label{eq:sigma01}
+\sigma_\varphi=\begin{pmatrix}7/8&-1/(4\sqrt2)\\-1/(4\sqrt2)&1/8\end{pmatrix}.
+\end{equation}
+For a Gaussian partner the displacement is irrelevant. Write $\gamma=S(s,\chi)\ket0$ and $x=\tanh s$. Its vacuum amplitude is $(1-x^2)^{1/4}$ and the ratio of its two-photon to vacuum amplitudes is $-e^{i\chi}x/\sqrt2$. Equation~\eqref{eq:balanced} with $\sigma_\gamma=\ket\gamma\bra\gamma$ then gives the closed form
+\begin{equation}
+P(\varphi,\gamma)=\frac{\sqrt{1-x^2}}{16}\bigl(14+4x\cos\chi+x^2\bigr).
+\end{equation}
+The maximum is at $\chi=0$. The derivative in $x$ has the sign of $4-12x-8x^2-3x^3$, which decreases strictly on $[0,1)$ and changes sign once, so there is a unique global maximum. Rational bisection of this root gives the stated enclosure of $\PG$. Only the two \emph{exactly normalized} components of $\gamma$ on $\ket0,\ket2$ enter, because $\sigma_\varphi$ vanishes on the orthogonal complement. The trial partner of Theorem~\ref{thm:counter}(a) is evaluated exactly: its unnormalized Fock coefficients are rationals, and the beam-splitter matrix elements are computed from the binomial formula with $10^{-30}$-wide rational enclosures of the square roots. This partner recovers about $0.3714\%$ of the impurity left by the best Gaussian, which certifies $R>0.3713\%$.
+
+\subsection{The ideal sinc phase-matching function}
+
+At symmetric group-velocity matching, Fourier transforming signal and idler (local unitaries) turns the sinc PMF into a box. After a choice of scale the JSA becomes
+\begin{equation}
+\Psi(x,y)=\mathbf 1_{|x-y|\le1}\,g(x+y),
+\end{equation}
+where $g$ is the conjugate-domain pump; Gaussian pumps correspond to Gaussian $g$. Put $p=x'-x$, $q=y'-y$ in the fourfold purity integral. The four box factors then overlap on an interval of exact length $\mathcal K(p,q)=(2-|p|-|q|)_+$, so
+\begin{equation}\label{eq:sincP}
+P[g]=\frac{1}{2\|g\|^4}\int_{\mathbb R^3}\mathcal K(p,q)\,g(u)\overline{g(u+p)}\,g(u+p+q)\overline{g(u+q)}\,du\,dp\,dq .
+\end{equation}
+Since $\mathcal K\ge0$, the triangle inequality gives $P[g]\le P[|g|]$, so chirp never helps. Translations and linear phases leave $P$ invariant. The supremum over all Gaussian pumps is therefore $\sup_{a>0}G(a)$, with
+\begin{equation}\label{eq:Ga}
+G(a)=\frac12\sqrt{\frac a\pi}\int_{\mathbb R^2}\mathcal K(p,q)\,e^{-a(p^2+q^2)}\,dp\,dq .
+\end{equation}
+The bounds $\int \mathcal K=16/3$ and $\mathcal K\le2$ give $G(a)\le\frac83\sqrt{a/\pi}$ and $G(a)\le\sqrt{\pi/a}$; both are below $0.80226$ for $a\le1/4$ and $a\ge5$, respectively. On $[1/4,5]$ we expand the exponential with alternating Taylor bounds. The moments of $\mathcal K$ are explicit,
+\begin{equation}
+\int \mathcal K\,p^iq^j\,dp\,dq=\frac{2^{i+j+5}\,i!\,j!}{(i+j+3)!}\qquad(i,j\ \text{even}),
+\end{equation}
+and they vanish otherwise. A bisection into $1821$ rational subintervals certifies $G<0.80226$ on $[1/4,5]$. The lower end of the enclosure comes from $a=1.02335$.
+
+For the trial pump $g(u)\propto e^{-u^2}(1+0.11u^2-0.09u^4)$, the $u$-integral in Eq.~\eqref{eq:sincP} reduces to rational Gaussian moments. The remaining $(p,q)$ integral over the support of $\mathcal K$ is enclosed term by term with Taylor bounds; $\pi$ is enclosed via Machin's formula. All certified operations are on integers and rationals. In the time domain this pump is a Gaussian with a flattened top and a weak sign-reversed tail; it contains a fourth-order Hermite component. It recovers between $0.4598\%$ and $0.4641\%$ of the Gaussian residual impurity and hence certifies $R>0.4598\%$. A search over twenty Hermite functions, evaluated on four discretization grids, gave gains between $9.88\times10^{-4}$ and $9.92\times10^{-4}$ relative to the best Gaussian on each grid; the unrestricted optimum remains unknown.
+
+The best Gaussian value agrees with the value $\approx0.80$ reported in Ref.~\cite{Graffitti2018design}.
+
+\subsection{A balanced example beyond the perturbative bound}
+
+Take $\varphi=\gamma=(\ket0+\sqrt{3/2}\ket4)/\sqrt{5/2}$ at $\theta=\pi/4$. In the Bargmann representation the two rotated copies are the polynomial $\frac25[1+(v+u)^4/16][1+(v-u)^4/16]$ in the difference and sum variables $u$ and $v$. From it $P(\varphi,\varphi)=2203883/5120000\approx0.43045$. By Eq.~\eqref{eq:PGbal}, $\PG$ maximizes $\sqrt{1-t_0^2}\,Q(t_0,\cos2\chi)$ over squeezed vacua with Bargmann parameter $t_0e^{i\chi}$. Here $Q$ is quadratic in $\cos2\chi$ with nonnegative quadratic coefficient $21t_0^4/80$, so only $\cos2\chi=\pm1$ must be checked. For both signs the polynomial $(383/1000)^2-(1-t_0^2)Q^2$ has no real root on $[0,1]$, by exact Sturm-type root counting, and is positive at $0$. Hence $\PG<0.383$ and $R>(P(\varphi,\varphi)-0.383)/(1-0.383)=242923/3159040$.
+
+%=====================================================================
+\section{Far from the Gaussian regime}\label{sec:global}
+%=====================================================================
+
+\subsection{A comb that defeats every Gaussian partner}
+
+Let $h_d(x)=\pi^{-1/4}e^{-(x-d)^2/2}$ (a coherent state centred at $d$) and
+\begin{equation}
+f_{a,N}\propto\sum_{k\in\mathbb Z}e^{-k^2/(2N^2)}\,h_{ak}.
+\end{equation}
+A balanced beam splitter maps $h_{ak}\otimes h_{a\ell}$ to $h_{a(k-\ell)/\sqrt2}\otimes h_{a(k+\ell)/\sqrt2}$, because equal-width Gaussians rotate into equal-width Gaussians. With $m=k+\ell$ and $n=k-\ell$, which have equal parity, the weights factorize as $e^{-m^2/(4N^2)}e^{-n^2/(4N^2)}$. Hence two copies of $f_{a,N}$ produce exactly
+\begin{equation}
+\Psi\propto F_{\rm e}\otimes F_{\rm e}+F_{\rm o}\otimes F_{\rm o},\qquad
+F_{\rm e}=\sum_{m\ \mathrm{even}}e^{-m^2/(4N^2)}h_{am/\sqrt2},\quad F_{\rm o}=\sum_{m\ \mathrm{odd}}e^{-m^2/(4N^2)}h_{am/\sqrt2},
+\end{equation}
+a state of Schmidt rank at most two. As $a\to\infty$ at fixed $N$, $F_{\rm e}$ and $F_{\rm o}$ become orthogonal with $\|F_{\rm e}\|^2\to\Sigma^{\rm e}_N=\sum_{m\ \mathrm{even}}e^{-m^2/(2N^2)}$ and $\|F_{\rm o}\|^2\to\Sigma^{\rm o}_N=\sum_{m\ \mathrm{odd}}e^{-m^2/(2N^2)}$. The two Schmidt probabilities tend to $(\Sigma^{\rm e}_N)^2/[(\Sigma^{\rm e}_N)^2+(\Sigma^{\rm o}_N)^2]$ and $(\Sigma^{\rm o}_N)^2/[(\Sigma^{\rm e}_N)^2+(\Sigma^{\rm o}_N)^2]$, and both tend to $1/2$ as $N\to\infty$. Hence both $P(f,f)=\Tr\sigma_f^2$ and $\|\sigma_f\|_{\rm op}$ tend to $1/2$ in this iterated limit, and Eq.~\eqref{eq:balanced} squeezes $\Pstar$ between them.
+
+Every Gaussian partner, by contrast, overlaps essentially with a single peak. Uniformly over all squeezings (Appendix~\ref{app:global}),
+\begin{equation}
+\limsup_{a\to\infty}\PG(f_{a,N})\le\frac{\Sigma^{\rm e}_N}{(\Sigma^{\rm e}_N)^2+(\Sigma^{\rm o}_N)^2}\xrightarrow[N\to\infty]{}0 .
+\end{equation}
+The denominator is the limit of $\|F_{\rm e}\otimes F_{\rm e}+F_{\rm o}\otimes F_{\rm o}\|^2$. Letting first $a\to\infty$ and then $N\to\infty$ along a diagonal sequence gives $\PG\to0$, $\Pstar\to1/2$ and $R\to1/2$. In SPDC language, $f_{a,N}$ is a PMF made of many equally spaced narrow lobes. Any Gaussian pump heralds a photon spread over many modes, whereas the matched comb pump heralds purity close to $1/2$.
+
+\subsection{Why the gain cannot approach one}
+
+The upper bound combines three facts.
+(i) $R\le\Pstar\le\sqrt{P(\varphi,\varphi)}$, by Eq.~\eqref{eq:balanced} and $\Pstar\PG\le\PG$.
+(ii) By Proposition~\ref{prop:tf}, $P(\varphi,\varphi)=2\|\varphi\|_{U^3}^8$, and the sharp constant is attained only by Gaussian amplitudes with quadratic phases, i.e.\ by pure Gaussian states~\cite{EisnerTao2012}. Neuman's stability theorem~\cite{Neuman2017} (with $k=3$, $n=1$, $p=2$) yields $\delta>0$ such that $P(\varphi,\varphi)\ge(1-\delta)^8$ implies that $\varphi$ is within $L^2$ distance $1/32$ of a normalized pure Gaussian.
+(iii) Near a Gaussian the gain is at most $1/2$. Let the best Gaussian be moved to the vacuum, $\varphi=c\ket0+h_\perp$ with $\|h_\perp\|=\eta\le1/16$, $c=\sqrt{1-\eta^2}$ and $h_\perp$ supported on $n\ge3$. Then $1-\Pstar\ge\eta^2$ while $1-\PG\le1-c^4\le2\eta^2$, so $R\le1/2$.
+
+The lower bound on $1-\Pstar$ in (iii) uses the identity $1-P=2\sum|Z_{ik}Z_{jl}-Z_{il}Z_{jk}|^2$ for the coefficient matrix $Z$ of a unit two-mode state, the sum running over all $2\times2$ minors. It also uses the explicit lower bound $\|\Pi U(h_\perp\otimes\eo+\eo\otimes h_\perp)\|^2\ge\frac32\eta^2$ (Appendix~\ref{app:global}). Combining (i)--(iii): if $P(\varphi,\varphi)\ge(1-\delta)^8$ then $R\le1/2$, otherwise $R\le(1-\delta)^4$. Neuman's theorem gives no explicit $\delta$, so the gap below one is not quantified.
+
+\subsection{Numerical exploration}
+
+Table~\ref{tab:num} lists the largest relative and absolute gains found by an adversarial search over inputs supported on $n\le15$. The Gaussian side uses an exact Bargmann kernel valid for arbitrary finite squeezing, so squeezed partners are not truncated. The search extended to squeezing $16$; for the six reported candidates a dense grid covered $[0,6]$, with an analytic bound on the tail and an interpolation error of at most $1.83\times10^{-5}$. Grid evaluations used floating-point arithmetic. The relative gain decreases rapidly away from the balanced point. It nevertheless exceeds the perturbative bound $(y/(2-y))^2$ at every angle tested: by a factor of about $14$ at $\theta=\pi/4$ ($1/49$), $4$ at $\pi/6$ ($1.07\times10^{-2}$) and $10$ at $\pi/10$ ($2.04\times10^{-3}$). This confirms that the bound is a leading-order statement.
+
+\begin{table}[t]
+\caption{Numerical search (not certified; see text). Gains compare the tested partners with the estimated Gaussian optimum; $\Delta P_{\rm tr}$ is the largest absolute gain, optimized separately over the tested inputs. For the balanced relative-gain candidate the spectral formula gives a numerical upper estimate of $0.47443$ for $\Pstar$, i.e.\ $R\le28.65\%$ (rounded up) for that input.}
+\label{tab:num}
+\begin{ruledtabular}
+\begin{tabular}{lllll}
+$\theta$ & largest witness $R_{\rm tr}$ & $\PG$ of that input & witness $P$ & largest $\Delta P_{\rm tr}$\\
+\hline
+$\pi/4$ & $28.247\%$ & $0.26345$ & $0.47151$ & $0.2138$\\
+$\pi/6$ & $4.475\%$ & $0.19101$ & $0.22722$ & $0.0362$\\
+$\pi/10$ & $2.083\%$ & $0.67245$ & $0.67928$ & $0.0080$
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+%=====================================================================
+\section{Discussion}\label{sec:disc}
+%=====================================================================
+
+The Quesada--Bra\'nczyk conjecture is false, but it is false in a structured and, near the Gaussian regime, quantitatively mild way. For phase-matching functions close to Gaussian, a non-Gaussian pump can remove at most about $2\%$ of the residual impurity at leading order (less at smaller mismatch angle), and only through even Hermite components of order four and higher. For the uniformly poled sinc case an explicit pump gains $9.1\times10^{-4}$ in purity, and our simulations suggest that the optimum is about $10^{-3}$. This supports the established practice of engineering the PMF rather than the pump. For strongly non-Gaussian PMFs the situation is different. A comb-like PMF makes every Gaussian pump nearly useless, while a matched pump still gives purity $1/2$. For an engineered PMF that approximates such a comb, the ideal model suggests studying matched, non-Gaussian pump shapes.
+
+Because the roles of the two functions are interchangeable, the same conclusions apply to the dual problem of choosing the PMF for a given non-Gaussian pump.
+
+\paragraph*{Open problems.}
+\begin{enumerate}
+\item An explicit constant in $\sup R<1$ at $\theta=\pi/4$. One sufficient route is a quantitative stability estimate for Lieb's $L^4$ inequality (equivalently for the $U^3$ norm) near its Gaussian extremizers: an explicit stability modulus would directly give an explicit bound in our proof. Recent quantitative stability results for Lieb-type inequalities with a Gaussian window~\cite{NicolaTilli2022,Gomez2024,GarciaFerrero2026} may be a route.
+\item The exact value of $\sup R$ at $\theta=\pi/4$, known to lie in $[1/2,1)$. Our numerics at bounded photon number reach $28\%$; the comb attaining $1/2$ needs unbounded energy.
+\item Global bounds for unbalanced beam splitters, where the characteristic-function form becomes $P_\theta(f,g)=\int|\mathcal A(f,f)(tz)\,\mathcal A(g,g)(-rz)|^2\,dz$.
+\item The exactly optimal pump for the sinc PMF and its purity, and the dual problem for $\operatorname{sech}^2$ pumps from mode-locked lasers.
+\item Whether the $U^3$ stability route gives the single-mode case of the Gaussianity-testing conjecture of Ref.~\cite{Girardi2025}.
+\end{enumerate}
+
+
+\paragraph*{Use of AI tools.} The author initiated this project and decided which lines of work to pursue; the research itself was carried out with substantial assistance from AI systems. Claude (Anthropic, Claude Opus 5.5) found the conjecture in a literature scan, ran the initial numerical tests, and derived the leading-order formula. It also coordinated the other systems, independently re-derived and re-ran the certificates, carried out the literature search, and drafted this manuscript. OpenAI Codex (GPT-6.2 Astra) produced the rigorous remainder bounds, the stability lemma, the interval-arithmetic certificates and the global bounds for the balanced beam splitter. An agent based on a DeepSeek-V4-series model (DeepSeek; exact variant not recorded) performed an independent read-only review of the proofs with its own check scripts, and Codex refereed the draft. In this version, correctness rests on cross-review among these AI systems and on the computer-assisted certificates listed under Data availability. No independent check by human experts has been carried out yet, and the author is still working through the arguments; readers should treat the results accordingly. The author takes responsibility for the content of this manuscript. No AI system is an author of this work.
+
+\paragraph*{Data availability.} The certificate scripts (exact rational and interval arithmetic in Python with SymPy), the numerical search code with its intermediate data, and the independent check scripts are openly available at \url{https://github.com/baimo923127-ops/ai-assisted-conjectures}.
+
+\appendix
+
+%=====================================================================
+\section{Proof of the stability lemma}\label{app:stab}
+%=====================================================================
+
+Let $\Delta=1-p_0$ be the probability that the difference mode of $\gamma\otimes\gamma$ is excited. By Eq.~\eqref{eq:vac}, $\Delta\le\delta/\kappa\le1/30$.
+
+\emph{From two copies to sixteen.} Take $m=16$ copies of $\gamma$ as a vector in the Fock space over $\mathbb C^m$. Let $f=(1,\dots,1)/\sqrt m$ be the collective mode and $W=f^\perp$. Let $H$ project onto the vacuum of all $W$-modes, and $H_{ij}$ onto the vacuum of the relative mode $v_{ij}=(e_i-e_j)/\sqrt2\in W$. We claim
+\begin{equation}\label{eq:opineq}
+\sum_{i<j}(I-H_{ij})\ge\frac m2(I-H).
+\end{equation}
+Decompose the Fock space as $\mathcal F(\mathbb Cf)\otimes\bigoplus_n\mathrm{Sym}^nW$; the first factor plays no role. On $\mathrm{Sym}^nW$ with $n\ge1$, $H_{ij}$ acts as $Q_{ij}^{\otimes n}$ with $Q_{ij}=I_W-\ket{v_{ij}}\bra{v_{ij}}$. On the full tensor power, $I-Q_{ij}^{\otimes n}\ge(I-Q_{ij})\otimes I^{\otimes(n-1)}$, since the right side projects onto a subspace orthogonal to $(\operatorname{ran}Q_{ij})^{\otimes n}$. On symmetric vectors the right side has the same expectation as its symmetrization $\frac1n\sum_{\text{slots}}(I-Q_{ij})$. Moreover $\sum_{i<j}\ket{v_{ij}}\bra{v_{ij}}=\frac m2I_W$, because $\sum_{i<j}|x_i-x_j|^2=m\sum_i|x_i|^2-|\sum_ix_i|^2$. Hence the left side of Eq.~\eqref{eq:opineq} is at least $m/2$ on every $\mathrm{Sym}^nW$ with $n\ge1$, while both sides vanish for $n=0$. The $H_{ij}$ need not commute.
+
+In $\gamma^{\otimes m}$ each $\langle I-H_{ij}\rangle$ equals $\Delta$, so $\langle H\rangle\ge1-(m-1)\Delta$. On the other hand $H=I_f\otimes\ket{0_W}\bra{0_W}$. Inserting the coherent-state resolution of the identity on the collective mode, and using that a collective coherent state of amplitude $\sqrt m\,\alpha$ with all $W$-modes in the vacuum is $\ket\alpha^{\otimes m}$, we get
+\begin{equation}
+1-(m-1)\Delta\le\langle H\rangle=m\int u(\alpha)^m\frac{d^2\alpha}\pi\le mT^{m-1},\qquad u(\alpha)=|\braket\alpha\gamma|^2,\quad T=\max_\alpha u(\alpha),
+\end{equation}
+using $\int u\,d^2\alpha/\pi=1$. The maximum exists: $u$ is continuous and $u(\alpha)\to0$ as $|\alpha|\to\infty$. This decay is explicit for finite Fock superpositions and extends to all $\gamma$ because norm approximation of $\gamma$ approximates $u$ uniformly in $\alpha$. With $m=16$ and $\Delta\le1/30$ we get $T^{15}\ge1/32>(3/4)^{15}$, so $T>3/4$.
+
+\emph{Localization at the maximal overlap.} Displace the maximizing coherent state to the vacuum and fix the phase: $\gamma=\sqrt T\eo+g$ with $g\perp\eo$ and $b=\|g\|=\sqrt{1-T}$. A common displacement of both copies only shifts their sum mode, so $\Delta$ is unchanged. Since $\braket z\gamma=e^{-|z|^2/2}(\sqrt T+\bar zg_1+O(|z|^2))$, stationarity of $u$ at the origin gives $g_1=0$. Let $D=I-H_{12}$ for two copies. In the sector of total photon number $n\ge2$, the vector $\ket{n,0}+\ket{0,n}$ has squared norm $2$, and its projection onto the difference-mode vacuum has squared norm $4/2^n\le1$. Hence $\|D(\eo\otimes g+g\otimes\eo)\|\ge b$, and the reverse triangle inequality gives
+\begin{equation}
+\sqrt\Delta=\|D\gamma^{\otimes2}\|\ge\sqrt T\,b-b^2=(\sqrt T-\sqrt{1-T})\,b>b/3 .
+\end{equation}
+If $b=0$ the claim holds with $\eta=0$. Otherwise, with $\eta=g/\sqrt T$, we obtain $\|\eta\|<2\sqrt3\,\sqrt{\delta/\kappa}\le4\sqrt{\delta/\kappa}$. The distance from $\gamma$ to $\eo$ is $\sqrt{2-2\sqrt T}\le1.04\,b$, which proves the last claim.
+
+%=====================================================================
+\section{Details of the perturbative proof}\label{app:pert}
+%=====================================================================
+
+\emph{Proof of Eq.~\eqref{eq:expand}.} Write the partner as $(\eo+\eta)/\sqrt{1+q^2}$ with $\eta\perp\eo$, and let $s=e+q\le1/4$. The unnormalized output is $\Omega+V+W$ with $\|V\|\le s$ and $\|W\|=eq\le s^2/4$, where $\Omega$ is the two-mode vacuum and $U\Omega=\Omega$. In $E\Psi^{\otimes2}$ the term $E(\Omega\otimes\Omega)$ vanishes. The linear term is $Z=E(\Omega\otimes V+V\otimes\Omega)$, and we claim $\|Z\|^2=\|\Pi V\|^2$. Expand $V$ in the Fock basis $\ket{k,l}$. If $k=0$, $\Omega\otimes\ket{0,l}$ is itself invariant under $S_A$ and is annihilated by $E$. If $l=0$, $S_A$ exchanges $\Omega\otimes\ket{k,0}$ and $\ket{k,0}\otimes\Omega$, so their sum is annihilated: the two terms cancel in pairs. If $k,l\ge1$, the two vectors and their images under $S_A$ are four orthogonal basis vectors, and $E$ maps their sum to a vector of norm one. Different $(k,l)$ remain orthogonal.
+
+The rest of the unnormalized two-copy vector has norm at most $2\|W\|+(\|V\|+\|W\|)^2\le3s^2$. The normalization $n_1=(1+e^2)(1+q^2)$ satisfies $1\le n_1\le1+2s^2$. Hence $\|E\Psi^{\otimes2}-Z\|\le5s^2$. By Eq.~\eqref{eq:swap},
+\begin{equation}
+\bigl|L-2\|\Pi V\|^2\bigr|\le2(2s+5s^2)\,5s^2\le70s^3 .
+\end{equation}
+
+\emph{The $\Pstar$ bound.} Every competitive partner has $q\le Ke$, so $s\le(1+K)e\le1/4$. The quadratic-form minimum then gives $L\ge2e^2B-70(1+K)^3e^3$. The trial partner of Eq.~\eqref{eq:trial} has $q\le e$ (by Cauchy--Schwarz, $|\langle w_N,v_N\rangle|\le c_N$), so $s\le2e$ and $L\le2e^2B+70(2e)^3$. Both errors are at most $Ce^3$.
+
+\emph{The $\PG$ bound.} The coherent overlap of a squeezed vacuum is maximal at the centre, since $|\braket\alpha{S\,0}|^2\propto\exp(-|\alpha|^2+\operatorname{Re}(\bar z\alpha^2))$ with $|z|<1$. So the coordinates selected by Lemma~\ref{lem:stab} are centred. After dividing by the vacuum amplitude, $\eta_{2k}=\sqrt{(2k)!}\,z^k/(2^kk!)$ for $k\ge1$ and odd components vanish. Here $|z|=\sqrt2|\eta_2|\le\sqrt2Ke<1/2$. Since $\binom{2k}k\le4^k$,
+\begin{equation}
+\|\eta_{\ge4}\|\le\frac{|z|^2}{\sqrt{1-|z|^2}}\le2|z|^2\le4K^2e^2 .
+\end{equation}
+In $\|\Pi V\|^2$ the partner's own squared terms are nonnegative. The cross terms with the input live only in even sectors $N\ge4$ and have modulus at most $2e\|\eta_{\ge4}\|$. So $2\|\Pi V\|^2\ge2e^2A-16K^2e^3$, and with Eq.~\eqref{eq:expand}, $L\ge2e^2A-Ce^3$. The vacuum partner gives $L\le2e^2A+70e^3$.
+
+\emph{The example.} At $\theta=\pi/4$, $h=\ket4$: $(rt)^4=1/16$, $c_4=7/8$, $\langle w_4,v_4\rangle=-1/8$. Hence $\eta_4^{\mathrm{tr}}=\e/7$ and $D_h=4(rt)^8/c_4=1/56$. With $\kappa=1$, $K=24$ and $C=70\cdot25^3+16\cdot24^2=1\,102\,966$, and $e_{\max}=10^{-2}$. Then $D_h/C\approx1.6\times10^{-8}>10^{-9}$.
+
+%=====================================================================
+\section{Details for the balanced beam splitter}\label{app:global}
+%=====================================================================
+
+\emph{Existence of a best Gaussian.} Parametrize pure Gaussians as $D(\alpha)S(z)\ket0$, with $z$ in the open unit disc. Suppose $|z|\to1$ or $|\alpha|\to\infty$ along a sequence. The overlap with any fixed coherent state $\ket\beta$ tends to zero: it is at most $(1-|z|^2)^{1/4}$ in the first case, and decays like a Gaussian in $|\alpha|$ for $|z|$ bounded away from one. Coherent states span a dense subspace and the sequence is bounded, so it converges weakly to zero, and its overlap with any fixed $\varphi$ tends to zero. Explicitly, for $\epsilon>0$ choose a finite combination $v$ of coherent states with $\|\varphi-v\|<\epsilon$; then $|\langle\varphi,G_j\rangle|\le\epsilon+|\langle v,G_j\rangle|$, and letting $j\to\infty$ and then $\epsilon\to0$ gives the claim. Since some Gaussian has nonzero overlap with $\varphi$, maximizing sequences stay in a compact parameter set, and continuity gives a maximizer. At the maximizer the derivatives along displacement and squeezing vanish. These four real tangent vectors span $\ket1,i\ket1,\ket2,i\ket2$, which justifies Eq.~\eqref{eq:phieps}.
+
+\emph{Gaussian overlaps with the comb.} The overlap of a centred chirped Gaussian with $h_d$ is bounded in modulus by that of the real Gaussian $h^{(w)}_0$ of the same width $w$, and
+\begin{equation}
+|\langle h^{(w)}_0,h_d\rangle|=\sqrt{\frac{2w}{1+w^2}}\exp\Bigl[-\frac{d^2}{2(1+w^2)}\Bigr].
+\end{equation}
+For $w\le\sqrt a$ all peaks with $m\ne0$ (where $d^2\ge a^2/2$) contribute at most $e^{-a^2/(4(1+a))}$ each. For $w\ge\sqrt a$ the prefactor is at most $\sqrt2\,a^{-1/4}$. The weights are absolutely summable at fixed $N$. Hence, uniformly in the squeezing, $|\langle s|F_{\rm e}\rangle|\le1+o(1)$ and $|\langle s|F_{\rm o}\rangle|=o(1)$ as $a\to\infty$. By Eq.~\eqref{eq:PGbal}, $\bra s\sigma_f\ket s=\|\langle s|F_{\rm e}\rangle F_{\rm e}+\langle s|F_{\rm o}\rangle F_{\rm o}\|^2/\|F_{\rm e}\otimes F_{\rm e}+F_{\rm o}\otimes F_{\rm o}\|^2$. Its upper limit as $a\to\infty$ is at most $\Sigma^{\rm e}_N/[(\Sigma^{\rm e}_N)^2+(\Sigma^{\rm o}_N)^2]$, and $\Sigma^{\rm e}_N\sim\Sigma^{\rm o}_N\sim N\sqrt{2\pi}/2$.
+
+\emph{The local estimate $R\le1/2$.} With the best Gaussian at the vacuum, $\varphi=c\ket0+h_\perp$ with $\|h_\perp\|=\eta$ and $h_\perp$ supported on $n\ge3$; here $\eta>0$ because $\PG<1$. Let $\mathcal V(h_\perp)=\Pi U(h_\perp\otimes\eo+\eo\otimes h_\perp)$ at $\theta=\pi/4$. Sector by sector,
+\begin{equation}
+\|\mathcal V(h_\perp)\|^2=\sum_{n\ge3}|(h_\perp)_n|^2\bigl[2(1-2^{1-n})-2^{1-n}(1+(-1)^n)\bigr]\ge\tfrac32\eta^2,
+\end{equation}
+since the bracket equals $3/2$ for $n=3,4$ and is larger for $n\ge5$. Let $Z$ be the Fock-basis coefficient matrix of $U(\varphi\otimes\varphi)$ and $\lambda_i$ its squared Schmidt coefficients. Then $\|\textstyle\bigwedge^2Z\|_{\rm HS}^2=\sum_{i<j}\lambda_i\lambda_j=(1-P)/2$; in the Fock basis this is the sum of the squared moduli of all $2\times2$ minors, each pair of rows and pair of columns counted once. Keeping only the minors through the vacuum entry gives a lower bound on $1-P$. Now $Z_{00}=c^2$, and the block with both indices positive is $c\,\mathcal V(h_\perp)+\Pi U(h_\perp\otimes h_\perp)$. Let $b$ and $d$ be the first column and first row of $Z$ without the corner entry. Since $Z$ has unit Frobenius norm, $\|b\|^2+\|d\|^2\le1-c^4$, and by the AM--GM inequality
+\begin{equation}
+\|b\|\,\|d\|\le\tfrac12(1-c^4)\le\eta^2 .
+\end{equation}
+The corner minors $Z_{00}Z_{jl}-Z_{0l}Z_{j0}$ with $j,l\ge1$ form the matrix $c^2\,\Pi Z-bd^{\mathsf T}$, and
+\begin{equation}
+\|c^2\,\Pi Z-bd^{\mathsf T}\|_{\rm F}\ge c^3\|\mathcal V(h_\perp)\|-c^2\|\Pi U(h_\perp\otimes h_\perp)\|-\|b\|\,\|d\|\ge c^3\sqrt{3/2}\,\eta-2\eta^2\ge\eta
+\end{equation}
+for $\eta\le1/16$. Hence $1-P(\varphi,\varphi)\ge2\eta^2$, and by Eq.~\eqref{eq:balanced}, $1-\Pstar\ge1-\sqrt{P(\varphi,\varphi)}\ge\eta^2$. For the vacuum partner, the output overlaps the two-mode vacuum with amplitude $c$, so the largest Schmidt probability is at least $c^2$ and $\PG\ge c^4$. Therefore $R=1-(1-\Pstar)/(1-\PG)\le1-\eta^2/(2\eta^2)=1/2$.
+
+%=====================================================================
+\begin{thebibliography}{99}
+
+\bibitem{Law2000} C. K. Law, I. A. Walmsley, and J. H. Eberly, Continuous frequency entanglement: Effective finite Hilbert space and entropy control, \href{https://doi.org/10.1103/PhysRevLett.84.5304}{Phys.\ Rev.\ Lett.\ \textbf{84}, 5304 (2000)}.
+
+\bibitem{Grice2001} W. P. Grice, A. B. U'Ren, and I. A. Walmsley, Eliminating frequency and space-time correlations in multiphoton states, \href{https://doi.org/10.1103/PhysRevA.64.063815}{Phys.\ Rev.\ A \textbf{64}, 063815 (2001)}.
+
+\bibitem{Mosley2008} P. J. Mosley, J. S. Lundeen, B. J. Smith, P. Wasylczyk, A. B. U'Ren, C. Silberhorn, and I. A. Walmsley, Heralded generation of ultrafast single photons in pure quantum states, \href{https://doi.org/10.1103/PhysRevLett.100.133601}{Phys.\ Rev.\ Lett.\ \textbf{100}, 133601 (2008)}.
+
+\bibitem{Graffitti2018design} F. Graffitti, J. Kelly-Massicotte, A. Fedrizzi, and A. M. Bra\'nczyk, Design considerations for high-purity heralded single-photon sources, \href{https://doi.org/10.1103/PhysRevA.98.053811}{Phys.\ Rev.\ A \textbf{98}, 053811 (2018)}.
+
+\bibitem{Branczyk2011} A. M. Bra\'nczyk, A. Fedrizzi, T. M. Stace, T. C. Ralph, and A. G. White, Engineered optical nonlinearity for quantum light sources, \href{https://doi.org/10.1364/OE.19.000055}{Opt.\ Express \textbf{19}, 55 (2011)}.
+
+\bibitem{Dixon2013} P. B. Dixon, J. H. Shapiro, and F. N. C. Wong, Spectral engineering by Gaussian phase-matching for quantum photonics, \href{https://doi.org/10.1364/OE.21.005879}{Opt.\ Express \textbf{21}, 5879 (2013)}.
+
+\bibitem{Dosseva2016} A. Dosseva, L. Cincio, and A. M. Bra\'nczyk, Shaping the joint spectrum of down-converted photons through optimized custom poling, \href{https://doi.org/10.1103/PhysRevA.93.013801}{Phys.\ Rev.\ A \textbf{93}, 013801 (2016)}.
+
+\bibitem{Graffitti2018optica} F. Graffitti, P. Barrow, M. Proietti, D. Kundys, and A. Fedrizzi, Independent high-purity photons created in domain-engineered crystals, \href{https://doi.org/10.1364/OPTICA.5.000514}{Optica \textbf{5}, 514 (2018)}.
+
+\bibitem{Faleo2026} T. Faleo, C. L. Morrison, R. Beignon, F. Graffitti, V. Remesh, S. Frick, A. Fedrizzi, G. Weihs, and R. Keil, Optimized spectral purity of unfiltered photons via pump and nonlinearity shaping, \href{https://doi.org/10.1063/5.0315044}{Appl.\ Phys.\ Lett.\ \textbf{128}, 204004 (2026)}.
+
+\bibitem{QB2018} N. Quesada and A. M. Bra\'nczyk, Gaussian functions are optimal for waveguided nonlinear-quantum-optical processes, \href{https://doi.org/10.1103/PhysRevA.98.043813}{Phys.\ Rev.\ A \textbf{98}, 043813 (2018)}.
+
+\bibitem{Lieb1990} E. H. Lieb, Integral bounds for radar ambiguity functions and Wigner distributions, \href{https://doi.org/10.1063/1.528894}{J.\ Math.\ Phys.\ \textbf{31}, 594 (1990)}.
+
+\bibitem{Cushen1971} C. D. Cushen and R. L. Hudson, A quantum-mechanical central limit theorem, \href{https://doi.org/10.2307/3212170}{J.\ Appl.\ Probab.\ \textbf{8}, 454 (1971)}.
+
+\bibitem{Wolf2006} M. M. Wolf, G. Giedke, and J. I. Cirac, Extremality of Gaussian quantum states, \href{https://doi.org/10.1103/PhysRevLett.96.080502}{Phys.\ Rev.\ Lett.\ \textbf{96}, 080502 (2006)}.
+
+\bibitem{Cuesta2019} J. Cuesta, A stable quantum Darmois--Skitovich theorem, \href{https://doi.org/10.1063/1.5122955}{J.\ Math.\ Phys.\ \textbf{61}, 022201 (2020)}.
+
+\bibitem{HahnTakagi2025} O. Hahn and R. Takagi, Measuring non-Gaussianity with correlation, arXiv:2508.19890 (2025).
+
+\bibitem{BuLi2025} K. Bu and B. Li, Efficient measurement of bosonic non-Gaussianity, arXiv:2507.10272 (2025).
+
+\bibitem{Girardi2025} F. Girardi, F. Witteveen, F. A. Mele, L. Bittel, S. F. E. Oliviero, D. Gross, and M. Walter, Is it Gaussian? Testing bosonic quantum states, arXiv:2510.07305 (2025).
+
+\bibitem{Dai2026} H. Dai, M. G. A. Paris, and Y. Zhang, Detecting non-Gaussianity and quantum non-Gaussianity via multicopy interference, arXiv:2608.03755 (2026).
+
+\bibitem{Kim2002} M. S. Kim, W. Son, V. Bu\v{z}ek, and P. L. Knight, Entanglement by a beam splitter: Nonclassicality as a prerequisite for entanglement, \href{https://doi.org/10.1103/PhysRevA.65.032323}{Phys.\ Rev.\ A \textbf{65}, 032323 (2002)}.
+
+\bibitem{Asboth2005} J. K. Asb\'oth, J. Calsamiglia, and H. Ritsch, Computable measure of nonclassicality for light, \href{https://doi.org/10.1103/PhysRevLett.94.173602}{Phys.\ Rev.\ Lett.\ \textbf{94}, 173602 (2005)}.
+
+\bibitem{LupuGladstein2025} N. Lupu-Gladstein, A. Hertz, K. Heshami, and A. Z. Goldberg, Entanglement, loss, and quantumness: When balanced beam splitters are best, \href{https://doi.org/10.1103/lhxk-v564}{Phys.\ Rev.\ A \textbf{112}, 033722 (2025)}.
+
+\bibitem{Hertz2026} A. Hertz, N. Lupu-Gladstein, K. Heshami, and A. Z. Goldberg, Equalities and inequalities from entanglement, loss, and beam splitters, \href{https://doi.org/10.1007/s40509-026-00402-0}{Quantum Stud.: Math.\ Found.\ \textbf{13}, 34 (2026)}.
+
+\bibitem{JonesParks1990} D. L. Jones and T. W. Parks, A high resolution data-adaptive time-frequency representation, \href{https://doi.org/10.1109/29.61539}{IEEE Trans.\ Acoust., Speech, Signal Process.\ \textbf{38}, 2127 (1990)}.
+
+\bibitem{Ricaud2014} B. Ricaud, G. Stempfel, B. Torr\'esani, C. Wiesmeyr, H. Lachambre, and D. Onchis, An optimally concentrated Gabor transform for localized time-frequency components, \href{https://doi.org/10.1007/s10444-013-9337-9}{Adv.\ Comput.\ Math.\ \textbf{40}, 683 (2014)}.
+
+\bibitem{Gowers2001} W. T. Gowers, A new proof of Szemer\'edi's theorem, \href{https://doi.org/10.1007/s00039-001-0332-9}{Geom.\ Funct.\ Anal.\ \textbf{11}, 465 (2001)}.
+
+\bibitem{EisnerTao2012} T. Eisner and T. Tao, Large values of the Gowers--Host--Kra seminorms, \href{https://doi.org/10.1007/s11854-012-0018-2}{J.\ Anal.\ Math.\ \textbf{117}, 133 (2012)}, arXiv:1012.3509.
+
+\bibitem{Neuman2017} A. M. Neuman, Functions of nearly maximal Gowers--Host--Kra norms on Euclidean spaces, \href{https://doi.org/10.1007/s12220-018-00125-8}{J.\ Geom.\ Anal.\ \textbf{30}, 1042 (2020)}.
+
+\bibitem{Grochenig2001} K. Gr\"ochenig, \emph{Foundations of Time-Frequency Analysis} (Birkh\"auser, Boston, 2001).
+
+\bibitem{NicolaTilli2022} F. Nicola and P. Tilli, The Faber--Krahn inequality for the short-time Fourier transform, \href{https://doi.org/10.1007/s00222-022-01119-8}{Invent.\ Math.\ \textbf{230}, 1 (2022)}.
+
+\bibitem{Gomez2024} J. G\'omez, A. Guerra, J. P. G. Ramos, and P. Tilli, Stability of the Faber--Krahn inequality for the short-time Fourier transform, \href{https://doi.org/10.1007/s00222-024-01248-2}{Invent.\ Math.\ \textbf{236}, 779 (2024)}.
+
+\bibitem{GarciaFerrero2026} M. \'A. Garc\'ia-Ferrero and J. Ortega-Cerd\`a, Stability of the generalized Wehrl entropy and the local concentration of homogeneous polynomials, arXiv:2603.14568 (2026).
+
+\bibitem{NicolaRomeroTrapasso} F. Nicola, J. L. Romero, and S. I. Trapasso, On the existence of optimizers for time-frequency concentration problems, arXiv:2112.09675.
+
+\bibitem{FrankNicolaTilli} R. L. Frank, F. Nicola, and P. Tilli, The generalized Wehrl entropy bound in quantitative form, \href{https://doi.org/10.4171/JEMS/1674}{J.\ Eur.\ Math.\ Soc.\ (2025)}, arXiv:2307.14089.
+
+\end{thebibliography}
+
+\end{document}

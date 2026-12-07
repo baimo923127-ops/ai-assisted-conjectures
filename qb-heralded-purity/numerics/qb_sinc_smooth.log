@@ -1,0 +1,18 @@
+saved grid optimum re-evaluated on n=240, L=24: purity 0.834761
+saved grid optimum re-evaluated on n=480, L=24: purity 0.834963
+saved grid optimum re-evaluated on n=480, L=36: purity 0.815917
+saved grid optimum re-evaluated on n=720, L=36: purity 0.815930
+Gaussian pump on n=360,L=30: purity 0.810910 at a=0.24348
+  smooth basis Kb=24 w=1.4330 start 0: purity 0.811905
+  smooth basis Kb=24 w=1.4330 start 1: purity 0.812721
+  smooth basis Kb=24 w=1.4330 start 2: purity 0.812721
+  smooth basis Kb=24 w=1.8629 start 0: purity 0.811905
+  smooth basis Kb=24 w=1.8629 start 1: purity 0.813100
+  smooth basis Kb=24 w=1.8629 start 2: purity 0.813100
+  smooth basis Kb=24 w=2.4362 start 0: purity 0.811905
+  smooth basis Kb=24 w=2.4362 start 1: purity 0.813819
+  smooth basis Kb=24 w=2.4362 start 2: purity 0.813819
+check n=360 L=30: best Gaussian 0.810891   smooth optimum 0.813819   gain +2.9273e-03
+check n=600 L=30: best Gaussian 0.810897   smooth optimum 0.813835   gain +2.9380e-03
+check n=600 L=45: best Gaussian 0.807982   smooth optimum 0.809705   gain +1.7230e-03
+check n=900 L=45: best Gaussian 0.807987   smooth optimum 0.809709   gain +1.7218e-03
